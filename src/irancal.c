@@ -291,7 +291,7 @@ void init_menu()
 
 void init_font()
 {
-    int ret_addfont = AddFontResource(font_name);
+    int ret_addfont = AddFontResourceEx(font_name, FR_PRIVATE, 0);
     if (ret_addfont == 0) {
         fprintf(stderr, "Error: Font file not found: %ws\n", font_name);
         fflush(stderr);
@@ -632,7 +632,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 
     DeleteObject(hFont);
-    RemoveFontResource(font_name);
+    RemoveFontResourceEx(font_name, FR_PRIVATE, 0);
 
     return 0;
 }
