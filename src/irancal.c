@@ -1,20 +1,20 @@
 ﻿/*
-	Copyright (C) 2024-2026  Masoud Naservand
+        Copyright (C) 2024-2026  Masoud Naservand
 
-	This file is part of irancal.
+        This file is part of irancal.
 
-	irancal is free software: you can redistribute it and/or modify
-	it under the terms of the GNU General Public License as published by
-	the Free Software Foundation, either version 3 of the License, or
-	(at your option) any later version.
+        irancal is free software: you can redistribute it and/or modify
+        it under the terms of the GNU General Public License as published by
+        the Free Software Foundation, either version 3 of the License, or
+        (at your option) any later version.
 
-	irancal is distributed in the hope that it will be useful,
-	but WITHOUT ANY WARRANTY; without even the implied warranty of
-	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-	GNU General Public License for more details.
+        irancal is distributed in the hope that it will be useful,
+        but WITHOUT ANY WARRANTY; without even the implied warranty of
+        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+        GNU General Public License for more details.
 
-	You should have received a copy of the GNU General Public License
-	along with irancal.  If not, see <https://www.gnu.org/licenses/>.
+        You should have received a copy of the GNU General Public License
+        along with irancal.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef UNICODE
@@ -169,7 +169,7 @@ void update_month_buf(int year, int month)
 
     // Zero everything
     for (int i = 0; i < month_buf_length; i++) {
-	month_buf[i] = L'\0';
+        month_buf[i] = L'\0';
     }
 
     size_t index = 0;
@@ -183,26 +183,26 @@ void update_month_buf(int year, int month)
     // Print days of the month
     // Print spaces before first day of the month to reach the correct weekday
     for (int i = 0; i < tm_wday_1st_of_month; i++) {
-	month_buf[index] = L' '; index++;
-	month_buf[index] = L' '; index++;
-	month_buf[index] = L' '; index++;
+        month_buf[index] = L' '; index++;
+        month_buf[index] = L' '; index++;
+        month_buf[index] = L' '; index++;
     }
     int month_column = tm_wday_1st_of_month;
     for (int day = 1; day <= days_in_month; day++) {
-	
-	StringCchCopy(&month_buf[index], month_buf_length - index, numbers[day]);
-	index += 2; // is it still 2 for persian chars?
-	month_column++;
-	if (month_column >= 7) {
-	    month_column = 0;
-	    month_buf[index] = L'\n'; index++;
-	} else {
-	    month_buf[index] = L' '; index++;
-	}
+        
+        StringCchCopy(&month_buf[index], month_buf_length - index, numbers[day]);
+        index += 2; // is it still 2 for persian chars?
+        month_column++;
+        if (month_column >= 7) {
+            month_column = 0;
+            month_buf[index] = L'\n'; index++;
+        } else {
+            month_buf[index] = L' '; index++;
+        }
     }
     // fill out the last line
     for (int i = (7 - month_column) * 3 - 1; (month_column > 0) && (i > 0); i-- ) {
-	month_buf[index] = L' '; index++;
+        month_buf[index] = L' '; index++;
     }
 
     month_buf[index] = L'\0';
@@ -246,17 +246,17 @@ void update_notification_and_window_content()
     Shell_NotifyIcon(NIM_MODIFY, &nid);
 
     for (int i = 0; i < 12; i++) {
-	update_month_buf(jtm.tm_year, i);
-	SendMessage(static_hwnd_months[i], WM_SETTEXT, (WPARAM) 0, (LPARAM)month_buf);
+        update_month_buf(jtm.tm_year, i);
+        SendMessage(static_hwnd_months[i], WM_SETTEXT, (WPARAM) 0, (LPARAM)month_buf);
     }
 
     static LPCTSTR number_en_to_fa = TEXT("۰۱۲۳۴۵۶۷۸۹");
     TCHAR year_string[6] = {0};
     StringCchPrintf(&year_string[0], 6, TEXT("%d"), jtm.tm_year);
     if (PERSIAN) {
-	for (size_t i = 0; i < 6 && year_string[i]; i++) {
-	    year_string[i] = number_en_to_fa[year_string[i] - '0'];
-	}
+        for (size_t i = 0; i < 6 && year_string[i]; i++) {
+            year_string[i] = number_en_to_fa[year_string[i] - '0'];
+        }
     }
     SendMessage(static_hwnd_yeartitle, WM_SETTEXT, (WPARAM) 0, (LPARAM)year_string);
 }
@@ -297,33 +297,33 @@ void init_font()
         fprintf(stderr, "Error: Font file not found: %ws\n", font_name);
         fflush(stderr);
         hFont = (HFONT)GetStockObject(ANSI_FIXED_FONT);
-	vazir_font = FALSE;
+        vazir_font = FALSE;
     } else {
-	vazir_font = TRUE;
+        vazir_font = TRUE;
     }
 }
 
 void set_font(int size)
 {
     if ((!vazir_font) || (font_size == size)) {
-	if (DEBUG) {
-	    fprintf(stderr, "set_font(): vazir_font: %d, font_size==size: %d, returning\n",
-		    vazir_font, font_size == size);
-	    fflush(stderr);
-	}
-	return;
+        if (DEBUG) {
+            fprintf(stderr, "set_font(): vazir_font: %d, font_size==size: %d, returning\n",
+                    vazir_font, font_size == size);
+            fflush(stderr);
+        }
+        return;
     }
 
     if (hFont) {
-	DeleteObject(hFont);
+        DeleteObject(hFont);
     }
     hFont = CreateFont(size, 0, 0, 0, 0, FALSE, FALSE, FALSE, ARABIC_CHARSET,
-		    OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
-		    /* DEFAULT_PITCH */ FIXED_PITCH|FF_DONTCARE,
-		    TEXT("Vazir Code Extra Height"));
+                    OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                    /* DEFAULT_PITCH */ FIXED_PITCH|FF_DONTCARE,
+                    TEXT("Vazir Code Extra Height"));
 
     for (int i = 0; i < 12; i++) {
-	SendMessage(static_hwnd_months[i], WM_SETFONT, (WPARAM)hFont, FALSE);
+        SendMessage(static_hwnd_months[i], WM_SETFONT, (WPARAM)hFont, FALSE);
     }
     SendMessage(static_hwnd_yeartitle, WM_SETFONT, (WPARAM)hFont, FALSE);
     SendMessage(static_hwnd_credits, WM_SETFONT, (WPARAM)hFont, FALSE);
@@ -335,21 +335,21 @@ void set_font(int size)
 void init_window_content(HWND hwnd, HINSTANCE hInstance)
 {
     InitCommonControlsEx(&(INITCOMMONCONTROLSEX){
-	    .dwSize=sizeof(INITCOMMONCONTROLSEX),
-	    .dwICC=ICC_STANDARD_CLASSES});
+            .dwSize=sizeof(INITCOMMONCONTROLSEX),
+            .dwICC=ICC_STANDARD_CLASSES});
 
     static_hwnd_yeartitle = CreateWindow(
-	TEXT("STATIC"),
-	TEXT("yeartitle"),
-	WS_CHILD | WS_VISIBLE | SS_CENTER,
-	0,
-	10,
-	WIDTH,
-	30,
-	hwnd,
-	NULL,
-	hInstance,
-	NULL);
+        TEXT("STATIC"),
+        TEXT("yeartitle"),
+        WS_CHILD | WS_VISIBLE | SS_CENTER,
+        0,
+        10,
+        WIDTH,
+        30,
+        hwnd,
+        NULL,
+        hInstance,
+        NULL);
 /*
  ┌──────────────────────────────┐
  │   ▲50       year             │
@@ -379,32 +379,32 @@ void init_window_content(HWND hwnd, HINSTANCE hInstance)
 */
     TCHAR text[10] = {0};
     for (int i = 0; i < 12; i++) {
-	StringCchPrintf(text, 10, TEXT("month %d"), i);
-	static_hwnd_months[i] = CreateWindow(
-		TEXT("STATIC"),
-		text,
-		WS_CHILD | WS_VISIBLE | SS_CENTER,
-		20 + (i % 3) * ((WIDTH - 40)/3),
-		50 + (i / 3) * ((HEIGHT - 200)/4),
-		(WIDTH - 40)/3,
-		(HEIGHT - 200)/4,
-		hwnd,
-		NULL,
-		hInstance,
-		NULL);
+        StringCchPrintf(text, 10, TEXT("month %d"), i);
+        static_hwnd_months[i] = CreateWindow(
+                TEXT("STATIC"),
+                text,
+                WS_CHILD | WS_VISIBLE | SS_CENTER,
+                20 + (i % 3) * ((WIDTH - 40)/3),
+                50 + (i / 3) * ((HEIGHT - 200)/4),
+                (WIDTH - 40)/3,
+                (HEIGHT - 200)/4,
+                hwnd,
+                NULL,
+                hInstance,
+                NULL);
     }
     static_hwnd_credits = CreateWindow(
-	    TEXT("STATIC"),
-	    TEXT("Irancal version: " IRANCAL_VERSION "\ngithub.com/masoudd/irancal\nBy Masoud Naservand, masoudd.ir\nLicense: GPLv3"),
-	    WS_CHILD | WS_VISIBLE | SS_LEFT,
-	    20,
-	    HEIGHT - 150,
-	    WIDTH - 40,
-	    150,
-	    hwnd,
-	    NULL,
-	    hInstance,
-	    NULL);
+            TEXT("STATIC"),
+            TEXT("Irancal version: " IRANCAL_VERSION "\ngithub.com/masoudd/irancal\nBy Masoud Naservand, masoudd.ir\nLicense: GPLv3"),
+            WS_CHILD | WS_VISIBLE | SS_LEFT,
+            20,
+            HEIGHT - 150,
+            WIDTH - 40,
+            150,
+            hwnd,
+            NULL,
+            hInstance,
+            NULL);
 
     init_font();
     set_font(20);
@@ -419,30 +419,30 @@ void flow_layout(long width, long height)
     int size = (size_w > size_h) ? size_h : size_w; //poor man's min()
     BOOLEAN should_redraw = vazir_font && (size != font_size);
     if (DEBUG) {
-	fprintf(stderr, "flow_layout(): should_redraw: %d\n", should_redraw);
+        fprintf(stderr, "flow_layout(): should_redraw: %d\n", should_redraw);
     }
     set_font(size);
 
     MoveWindow(static_hwnd_yeartitle,
-	    0,
-	    10,
-	    width,
-	    30,
-	    should_redraw);
+            0,
+            10,
+            width,
+            30,
+            should_redraw);
     for (int i = 0; i < 12; i++) {
-	MoveWindow(static_hwnd_months[i],
-		20 + (i % 3) * ((width - 40)/3),
-		50 + (i / 3) * ((height - 200)/4),
-		(width - 40)/3,
-		(height - 200)/4,
-		should_redraw);
+        MoveWindow(static_hwnd_months[i],
+                20 + (i % 3) * ((width - 40)/3),
+                50 + (i / 3) * ((height - 200)/4),
+                (width - 40)/3,
+                (height - 200)/4,
+                should_redraw);
     }
     MoveWindow(static_hwnd_credits,
-	    20,
-	    height - 150,
-	    width - 40,
-	    font_size * 5,
-	    should_redraw);
+            20,
+            height - 150,
+            width - 40,
+            font_size * 5,
+            should_redraw);
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -450,12 +450,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     static BOOL shown = FALSE;
     switch(msg)
     {
-	case WM_POWERBROADCAST:
-	    if (wParam == PBT_APMRESUMEAUTOMATIC) {
-		if (DEBUG) {fprintf(stderr, "Received resume from suspend notification");}
-		update_notification_and_window_content();
-	    }
-	break;
+        case WM_POWERBROADCAST:
+            if (wParam == PBT_APMRESUMEAUTOMATIC) {
+                if (DEBUG) {fprintf(stderr, "Received resume from suspend notification");}
+                update_notification_and_window_content();
+            }
+        break;
 
         case MY_TRAY_ICON_MESSAGE:
             switch(LOWORD(lParam))
@@ -500,7 +500,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                             PERSIAN ? window_title_fa : window_title_en);
                 break;
                 case ID_MENU_EXIT:
-		    DestroyWindow(hwnd);
+                    DestroyWindow(hwnd);
                 break;
             }
         break;
@@ -521,21 +521,21 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             }
         break;
 
-	case WM_SIZE:
-	    if (DEBUG) {
-		fprintf(stderr, "WM_SIZE received in mainproc\n");
-	    }
-	    RECT rcClient;
-	    GetClientRect(hwnd, &rcClient);
-	    if (DEBUG) {
-		fprintf(stderr, "RECT: %ld, %ld, %ld, %ld\n", rcClient.left, rcClient.top,
-							rcClient.right, rcClient.bottom);
-	    }
-	    flow_layout(rcClient.right, rcClient.bottom);
-	    //MoveWindow(static_hwnd, 20, 10, rcClient.right/2, rcClient.bottom, TRUE);
-	    //MoveWindow(static_hwnd2, rcClient.right/2, 10, rcClient.right, rcClient.bottom, TRUE);
-	    
-	break;
+        case WM_SIZE:
+            if (DEBUG) {
+                fprintf(stderr, "WM_SIZE received in mainproc\n");
+            }
+            RECT rcClient;
+            GetClientRect(hwnd, &rcClient);
+            if (DEBUG) {
+                fprintf(stderr, "RECT: %ld, %ld, %ld, %ld\n", rcClient.left, rcClient.top,
+                                                        rcClient.right, rcClient.bottom);
+            }
+            flow_layout(rcClient.right, rcClient.bottom);
+            //MoveWindow(static_hwnd, 20, 10, rcClient.right/2, rcClient.bottom, TRUE);
+            //MoveWindow(static_hwnd2, rcClient.right/2, 10, rcClient.right, rcClient.bottom, TRUE);
+            
+        break;
 
         case WM_CLOSE:
             DestroyWindow(hwnd);
@@ -606,11 +606,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     // Need the handle to unregister on exit
     HPOWERNOTIFY powernotifyhwnd = RegisterSuspendResumeNotification(hwnd, DEVICE_NOTIFY_WINDOW_HANDLE);
     if (DEBUG) {
-	if (powernotifyhwnd == NULL) {
-	    fprintf(stderr, "Failed to register for suspend resume notification");
-	} else {
-	    fprintf(stderr, "Registered for suspend resume notification");
-	}
+        if (powernotifyhwnd == NULL) {
+            fprintf(stderr, "Failed to register for suspend resume notification");
+        } else {
+            fprintf(stderr, "Registered for suspend resume notification");
+        }
     }
 
     MSG msg = {};
@@ -619,19 +619,19 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
         DispatchMessage(&msg);
     }
     if (DEBUG) {
-	fprintf(stderr, "Exiting...");
+        fprintf(stderr, "Exiting...");
     }
 
     Shell_NotifyIcon(NIM_DELETE, &nid);
 
     if(powernotifyhwnd) {
-	if(UnregisterSuspendResumeNotification(powernotifyhwnd) == 0) {
-	    fprintf(stderr, "Failed to unregister from suspend resume notification");
-	} else {
-	    if (DEBUG) {
-		fprintf(stderr, "Unregistered from suspend resume notification");
-	    }
-	}
+        if(UnregisterSuspendResumeNotification(powernotifyhwnd) == 0) {
+            fprintf(stderr, "Failed to unregister from suspend resume notification");
+        } else {
+            if (DEBUG) {
+                fprintf(stderr, "Unregistered from suspend resume notification");
+            }
+        }
     }
 
 
