@@ -27,6 +27,7 @@
 #include <winuser.h>
 #include <windowsx.h>
 #include <wingdi.h>
+#include <commctrl.h>
 #include <strsafe.h>
 #include <stdio.h>
 #include <time.h>
@@ -333,6 +334,9 @@ void set_font(int size)
 //show the year calendar in.
 void init_window_content(HWND hwnd, HINSTANCE hInstance)
 {
+    InitCommonControlsEx(&(INITCOMMONCONTROLSEX){
+	    .dwSize=sizeof(INITCOMMONCONTROLSEX),
+	    .dwICC=ICC_STANDARD_CLASSES});
 
     static_hwnd_yeartitle = CreateWindow(
 	TEXT("STATIC"),
