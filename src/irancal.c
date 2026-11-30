@@ -36,6 +36,8 @@
 #include "jalali.h"
 #include "jtime.h"
 
+#include "month.h"
+
 #define IRANCAL_VERSION "0.4.2"
 #define IRANCAL_VERSION_LEN 6
 
@@ -69,6 +71,7 @@ NOTIFYICONDATA nid;
 HWND static_hwnd_months[12]; // handle to the label (called static in win32 api)
 HWND static_hwnd_yeartitle;
 HWND static_hwnd_credits;
+HWND irancalmonth_hwnd_test;
 LPCTSTR jalali_months_en[] = {
         TEXT("Farvardin"), TEXT("Ordibehesht"), TEXT("Khordaad"),
         TEXT("Tir"), TEXT("Mordaad"), TEXT("Shahrivar"),
@@ -327,6 +330,7 @@ void set_font(int size)
     }
     SendMessage(static_hwnd_yeartitle, WM_SETFONT, (WPARAM)hFont, FALSE);
     SendMessage(static_hwnd_credits, WM_SETFONT, (WPARAM)hFont, FALSE);
+    SendMessage(irancalmonth_hwnd_test, WM_SETFONT, (WPARAM)hFont, FALSE);
     font_size = size;
 }
 
@@ -405,6 +409,18 @@ void init_window_content(HWND hwnd, HINSTANCE hInstance)
             NULL,
             hInstance,
             NULL);
+
+    irancalmonth_hwnd_test = CreateWindowExW(
+        0,
+        L"IranCalMonthCalendar",
+        NULL,
+        WS_CHILD | WS_VISIBLE,
+        10, 10, 300, 250,
+        hwnd,
+        NULL,
+        hInstance,
+        NULL
+    );
 
     init_font();
     set_font(20);
@@ -589,6 +605,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
                 MB_ICONEXCLAMATION | MB_OK);
         return 0;
     }
+    register_month_calendar(hInstance);
     init_window_content(hwnd, hInstance);
     init_menu();
     init_notification(hwnd);
