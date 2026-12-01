@@ -53,7 +53,7 @@
 
 /* Useful to change globals: */
 #define DATE_STRING_LENGTH 64 //How long is the tooltip we want to show
-BOOLEAN PERSIAN = TRUE; //Change to FALSE if you want English as default
+int PERSIAN = 1; //1 or 0. Change to 0 if you want English as default
 #define PERSIAN_FORMAT "%W %G" // refer to jtime.c or jdate format docs
 #define ENGLISH_FORMAT "%F %q"
 #define CHECK_INTERVAL 3600000 // 1 hour
@@ -71,16 +71,16 @@ NOTIFYICONDATA nid;
 HWND irancalmonth_hwnd_months[12]; // handle to the custom month control
 HWND static_hwnd_yeartitle;
 HWND static_hwnd_credits;
-LPCTSTR jalali_months_en[] = {
-        TEXT("Farvardin"), TEXT("Ordibehesht"), TEXT("Khordaad"),
+LPCTSTR months[][12] = {
+        {TEXT("Farvardin"), TEXT("Ordibehesht"), TEXT("Khordaad"),
         TEXT("Tir"), TEXT("Mordaad"), TEXT("Shahrivar"),
         TEXT("Mehr"), TEXT("Aabaan"), TEXT("Aazar"),
-        TEXT("Dey"), TEXT("Bahman"), TEXT("Esfand")};
-LPCTSTR jalali_months_fa[] = {
-        TEXT("فروردین"), TEXT("اردیبهشت"), TEXT("خرداد"),
+        TEXT("Dey"), TEXT("Bahman"), TEXT("Esfand")},
+
+        {TEXT("فروردین"), TEXT("اردیبهشت"), TEXT("خرداد"),
         TEXT("تیر"), TEXT("مرداد"), TEXT("شهریور"),
         TEXT("مهر"), TEXT("آبان"), TEXT("آذر"),
-        TEXT("دی"), TEXT("بهمن"), TEXT("اسفند")};
+        TEXT("دی"), TEXT("بهمن"), TEXT("اسفند")}};
 // how many spaces we need before the name of the month in the year table
 // + length of the name of the month to give to printf %*s as width
 // so that the name of the month is centered on top the 7 days of the week.
@@ -144,6 +144,7 @@ Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo
 // Each month is a table with 7 columns and
 // 5 or 6 rows (month_row) depending on length of month and which
 // day of the week the 1st day of that month is.
+/*
 void update_month_buf(int year, int month)
 {
     static LPCTSTR week_en = TEXT("Sh Ye Do Se Ch Pa Jo\n");
@@ -213,6 +214,7 @@ void update_month_buf(int year, int month)
         fprintf(stderr, "update_month_buf(year=%d, month=%d) returned:\n%ls\n", year, month, month_buf);
     }
 }
+*/
 
 void update_notification_and_window_content()
 {
@@ -247,12 +249,10 @@ void update_notification_and_window_content()
     }
     Shell_NotifyIcon(NIM_MODIFY, &nid);
 
-    /*
     for (int i = 0; i < 12; i++) {
-        update_month_buf(jtm.tm_year, i);
-        SendMessage(static_hwnd_months[i], WM_SETTEXT, (WPARAM) 0, (LPARAM)month_buf);
+        InvalidateRect(irancalmonth_hwnd_months[i], NULL, FALSE);
+        UpdateWindow(irancalmonth_hwnd_months[i]);
     }
-    */
 
     static LPCTSTR number_en_to_fa = TEXT("۰۱۲۳۴۵۶۷۸۹");
     TCHAR year_string[6] = {0};

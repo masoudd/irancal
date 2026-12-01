@@ -7,8 +7,8 @@
 
 #include "month.h"
 
-extern LPCTSTR jalali_months_en[];
-extern LPCTSTR jalali_months_fa[];
+extern LPCTSTR months[][12];
+extern int PERSIAN;
 
 
 LRESULT CALLBACK MonthCalendarProc(
@@ -31,14 +31,11 @@ LRESULT CALLBACK MonthCalendarProc(
             RECT rect;
             GetClientRect(hwnd, &rect);
             SetBkMode(hdc, TRANSPARENT);
-            DrawText(hdc, jalali_months_fa[data->month], -1, &rect, DT_CENTER);
+            DrawText(hdc, months[PERSIAN][data->month], -1, &rect, DT_CENTER);
             rect.top += data->font_size;
             DrawText(hdc, L"next line", -1, &rect, DT_CENTER);
 
             EndPaint(hwnd, &ps);
-            
-                
-                
         }
         break;
 
