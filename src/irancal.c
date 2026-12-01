@@ -68,10 +68,9 @@ struct tm tm;
 
 HMENU menu;
 NOTIFYICONDATA nid;
-HWND static_hwnd_months[12]; // handle to the label (called static in win32 api)
+HWND irancalmonth_hwnd_months[12]; // handle to the custom month control
 HWND static_hwnd_yeartitle;
 HWND static_hwnd_credits;
-HWND irancalmonth_hwnd_test;
 LPCTSTR jalali_months_en[] = {
         TEXT("Farvardin"), TEXT("Ordibehesht"), TEXT("Khordaad"),
         TEXT("Tir"), TEXT("Mordaad"), TEXT("Shahrivar"),
@@ -248,10 +247,12 @@ void update_notification_and_window_content()
     }
     Shell_NotifyIcon(NIM_MODIFY, &nid);
 
+    /*
     for (int i = 0; i < 12; i++) {
         update_month_buf(jtm.tm_year, i);
         SendMessage(static_hwnd_months[i], WM_SETTEXT, (WPARAM) 0, (LPARAM)month_buf);
     }
+    */
 
     static LPCTSTR number_en_to_fa = TEXT("۰۱۲۳۴۵۶۷۸۹");
     TCHAR year_string[6] = {0};
@@ -326,11 +327,12 @@ void set_font(int size)
                     TEXT("Vazir Code Extra Height"));
 
     for (int i = 0; i < 12; i++) {
-        SendMessage(static_hwnd_months[i], WM_SETFONT, (WPARAM)hFont, FALSE);
+        HWND tmp = irancalmonth_hwnd_months[i];
+        SendMessage(tmp, WM_SETFONT, (WPARAM)hFont, FALSE);
+        SendMessage(tmp, WM_USER_SETFONTSIZE, (WPARAM)size, FALSE);
     }
     SendMessage(static_hwnd_yeartitle, WM_SETFONT, (WPARAM)hFont, FALSE);
     SendMessage(static_hwnd_credits, WM_SETFONT, (WPARAM)hFont, FALSE);
-    SendMessage(irancalmonth_hwnd_test, WM_SETFONT, (WPARAM)hFont, FALSE);
     font_size = size;
 }
 
@@ -381,21 +383,19 @@ void init_window_content(HWND hwnd, HINSTANCE hInstance)
  └──────────────────────────────┘
 
 */
-    TCHAR text[10] = {0};
     for (int i = 0; i < 12; i++) {
-        StringCchPrintf(text, 10, TEXT("month %d"), i);
-        static_hwnd_months[i] = CreateWindow(
-                TEXT("STATIC"),
-                text,
-                WS_CHILD | WS_VISIBLE | SS_CENTER,
-                20 + (i % 3) * ((WIDTH - 40)/3),
-                50 + (i / 3) * ((HEIGHT - 200)/4),
-                (WIDTH - 40)/3,
-                (HEIGHT - 200)/4,
-                hwnd,
-                NULL,
-                hInstance,
-                NULL);
+        irancalmonth_hwnd_months[i] = CreateWindowExW(
+            0,
+            L"IranCalMonthCalendar",
+            NULL,
+            WS_CHILD | WS_VISIBLE,
+            10, 10, 300, 250,
+            hwnd,
+            NULL,
+            hInstance,
+            NULL
+        );
+        SendMessage(irancalmonth_hwnd_months[i], WM_USER_SETMONTH, (WPARAM)i, FALSE);
     }
     static_hwnd_credits = CreateWindow(
             TEXT("STATIC"),
@@ -410,17 +410,6 @@ void init_window_content(HWND hwnd, HINSTANCE hInstance)
             hInstance,
             NULL);
 
-    irancalmonth_hwnd_test = CreateWindowExW(
-        0,
-        L"IranCalMonthCalendar",
-        NULL,
-        WS_CHILD | WS_VISIBLE,
-        10, 10, 300, 250,
-        hwnd,
-        NULL,
-        hInstance,
-        NULL
-    );
 
     init_font();
     set_font(20);
@@ -446,7 +435,7 @@ void flow_layout(long width, long height)
             30,
             should_redraw);
     for (int i = 0; i < 12; i++) {
-        MoveWindow(static_hwnd_months[i],
+        MoveWindow(irancalmonth_hwnd_months[i],
                 20 + (i % 3) * ((width - 40)/3),
                 50 + (i / 3) * ((height - 200)/4),
                 (width - 40)/3,

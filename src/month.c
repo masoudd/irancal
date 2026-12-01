@@ -7,6 +7,10 @@
 
 #include "month.h"
 
+extern LPCTSTR jalali_months_en[];
+extern LPCTSTR jalali_months_fa[];
+
+
 LRESULT CALLBACK MonthCalendarProc(
     HWND hwnd,
     UINT msg,
@@ -19,14 +23,16 @@ LRESULT CALLBACK MonthCalendarProc(
             PAINTSTRUCT ps;
             HDC hdc = BeginPaint(hwnd, &ps);
 
-            HFONT hFont = (HFONT)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
-            if (hFont) {
-                SelectObject(hdc, hFont);
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+            if (data->hFont) {
+                SelectObject(hdc, data->hFont);
             }
             FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW+0));
-            RECT rect = ps.rcPaint;
-            DrawText(hdc, L"hello سلام", -1, &rect, DT_CENTER);
-            rect.top += 100;
+            RECT rect;
+            GetClientRect(hwnd, &rect);
+            SetBkMode(hdc, TRANSPARENT);
+            DrawText(hdc, jalali_months_fa[data->month], -1, &rect, DT_CENTER);
+            rect.top += data->font_size;
             DrawText(hdc, L"next line", -1, &rect, DT_CENTER);
 
             EndPaint(hwnd, &ps);
@@ -37,12 +43,39 @@ LRESULT CALLBACK MonthCalendarProc(
         break;
 
         case WM_SETFONT:
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)wParam);
+        {
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+
+            data->hFont = (HFONT)wParam;
 
             if (LOWORD(lParam)) {
                 InvalidateRect(hwnd, NULL, TRUE);
             }
             
+        }
+        break;
+
+        case WM_GETFONT:
+        {
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+            return (LRESULT)data->hFont;
+        }
+        break;
+
+        // Set font size
+        case WM_USER_SETFONTSIZE:
+        {
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+            data->font_size = wParam;
+        }
+        break;
+
+        // Set month
+        case WM_USER_SETMONTH:
+        {
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+            data->month = wParam;
+        }
         break;
 
         case WM_LBUTTONDOWN:
@@ -62,7 +95,19 @@ LRESULT CALLBACK MonthCalendarProc(
         break;
 
         case WM_DESTROY:
-            // Release resources
+        {
+            struct MonthCalendarData *data = (struct MonthCalendarData *)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+            free(data);
+        }
+        break;
+
+        case WM_CREATE:
+        {
+            struct MonthCalendarData *data = malloc(sizeof(struct MonthCalendarData));
+            data->hFont = NULL;
+            data->font_size = 0;
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)data);
+        }
         break;
     }
 
