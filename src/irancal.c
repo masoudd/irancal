@@ -72,15 +72,15 @@ HWND irancalmonth_hwnd_months[12]; // handle to the custom month control
 HWND static_hwnd_yeartitle;
 HWND static_hwnd_credits;
 LPCTSTR months[][12] = {
-        {TEXT("Farvardin"), TEXT("Ordibehesht"), TEXT("Khordaad"),
-        TEXT("Tir"), TEXT("Mordaad"), TEXT("Shahrivar"),
-        TEXT("Mehr"), TEXT("Aabaan"), TEXT("Aazar"),
-        TEXT("Dey"), TEXT("Bahman"), TEXT("Esfand")},
+        {TEXT("Farvardin (1)"), TEXT("Ordibehesht (2)"), TEXT("Khordaad (3)"),
+        TEXT("Tir (4)"), TEXT("Mordaad (5)"), TEXT("Shahrivar (6)"),
+        TEXT("Mehr (7)"), TEXT("Aabaan (8)"), TEXT("Aazar (9)"),
+        TEXT("Dey (10)"), TEXT("Bahman (11)"), TEXT("Esfand (12)")},
 
-        {TEXT("فروردین"), TEXT("اردیبهشت"), TEXT("خرداد"),
-        TEXT("تیر"), TEXT("مرداد"), TEXT("شهریور"),
-        TEXT("مهر"), TEXT("آبان"), TEXT("آذر"),
-        TEXT("دی"), TEXT("بهمن"), TEXT("اسفند")}};
+        {TEXT("فروردین (۱)"), TEXT("اردیبهشت (۲)"), TEXT("خرداد (۳)"),
+        TEXT("تیر (۴)"), TEXT("مرداد (۵)"), TEXT("شهریور (۶)"),
+        TEXT("مهر (۷)"), TEXT("آبان (۸)"), TEXT("آذر (۹)"),
+        TEXT("دی (۱۰)"), TEXT("بهمن (۱۱)"), TEXT("اسفند (۱۲)")}};
 // how many spaces we need before the name of the month in the year table
 // + length of the name of the month to give to printf %*s as width
 // so that the name of the month is centered on top the 7 days of the week.
