@@ -61,8 +61,6 @@ int PERSIAN = 1; //1 or 0. Change to 0 if you want English as default
 #define HEIGHT 900
 /* ------------------------ */
 
-#define month_buf_length 200 
-TCHAR month_buf[month_buf_length];
 struct tm tm;
 
 
@@ -71,16 +69,6 @@ NOTIFYICONDATA nid;
 HWND irancalmonth_hwnd_months[12]; // handle to the custom month control
 HWND static_hwnd_yeartitle;
 HWND static_hwnd_credits;
-LPCTSTR months[][12] = {
-        {TEXT("Farvardin (1)"), TEXT("Ordibehesht (2)"), TEXT("Khordaad (3)"),
-        TEXT("Tir (4)"), TEXT("Mordaad (5)"), TEXT("Shahrivar (6)"),
-        TEXT("Mehr (7)"), TEXT("Aabaan (8)"), TEXT("Aazar (9)"),
-        TEXT("Dey (10)"), TEXT("Bahman (11)"), TEXT("Esfand (12)")},
-
-        {TEXT("فروردین (۱)"), TEXT("اردیبهشت (۲)"), TEXT("خرداد (۳)"),
-        TEXT("تیر (۴)"), TEXT("مرداد (۵)"), TEXT("شهریور (۶)"),
-        TEXT("مهر (۷)"), TEXT("آبان (۸)"), TEXT("آذر (۹)"),
-        TEXT("دی (۱۰)"), TEXT("بهمن (۱۱)"), TEXT("اسفند (۱۲)")}};
 // how many spaces we need before the name of the month in the year table
 // + length of the name of the month to give to printf %*s as width
 // so that the name of the month is centered on top the 7 days of the week.
@@ -89,6 +77,7 @@ LPCTSTR window_title_fa = TEXT("تقویم هجری شمسی");
 
 // need global handle to the font to call DeleteObject on it on exit.
 HFONT hFont = NULL;
+HFONT hFont_title = NULL;
 int font_size = 0;
 BOOLEAN vazir_font = FALSE;
 LPCTSTR font_name = TEXT("Vazir-Code-Extra-Height.ttf");
@@ -103,118 +92,6 @@ const wchar_t g_szClassName[] = L"MyHopefullyUniqueWindowClass";
 #define MY_TRAY_ICON_MESSAGE 0xBF00
 #define IDT_TIMER1 9009
 
-/* This is what I want it to look like at the end.
- * Same as what `jcal -y` prints:
-                               1403
-
-     Farvardin             Ordibehesht             Khordaad       
-Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo
-             1  2  3    1  2  3  4  5  6  7             1  2  3  4
- 4  5  6  7  8  9 10    8  9 10 11 12 13 14    5  6  7  8  9 10 11
-11 12 13 14 15 16 17   15 16 17 18 19 20 21   12 13 14 15 16 17 18
-18 19 20 21 22 23 24   22 23 24 25 26 27 28   19 20 21 22 23 24 25
-25 26 27 28 29 30 31   29 30 31               26 27 28 29 30 31   
-                                                                  
-        Tir                  Mordaad               Shahrivar      
-Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo
-                   1          1  2  3  4  5                   1  2
- 2  3  4  5  6  7  8    6  7  8  9 10 11 12    3  4  5  6  7  8  9
- 9 10 11 12 13 14 15   13 14 15 16 17 18 19   10 11 12 13 14 15 16
-16 17 18 19 20 21 22   20 21 22 23 24 25 26   17 18 19 20 21 22 23
-23 24 25 26 27 28 29   27 28 29 30 31         24 25 26 27 28 29 30
-30 31                                         31                  
-       Mehr                  Aabaan                  Aazar        
-Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo
-    1  2  3  4  5  6             1  2  3  4                   1  2
- 7  8  9 10 11 12 13    5  6  7  8  9 10 11    3  4  5  6  7  8  9
-14 15 16 17 18 19 20   12 13 14 15 16 17 18   10 11 12 13 14 15 16
-21 22 23 24 25 26 27   19 20 21 22 23 24 25   17 18 19 20 21 22 23
-28 29 30               26 27 28 29 30         24 25 26 27 28 29 30
-                                                                  
-        Dey                  Bahman                 Esfand        
-Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo   Sh Ye Do Se Ch Pa Jo
- 1  2  3  4  5  6  7          1  2  3  4  5                1  2  3
- 8  9 10 11 12 13 14    6  7  8  9 10 11 12    4  5  6  7  8  9 10
-15 16 17 18 19 20 21   13 14 15 16 17 18 19   11 12 13 14 15 16 17
-22 23 24 25 26 27 28   20 21 22 23 24 25 26   18 19 20 21 22 23 24
-29 30                  27 28 29 30            25 26 27 28 29      
-*/
-
-// Use libjalali api to make a representation of a hijri shamsi month in given year.
-// Each month is a table with 7 columns and
-// 5 or 6 rows (month_row) depending on length of month and which
-// day of the week the 1st day of that month is.
-/*
-void update_month_buf(int year, int month)
-{
-    static LPCTSTR week_en = TEXT("Sh Ye Do Se Ch Pa Jo\n");
-    static size_t week_len_en = 21; //length of the LPTSTR week
-    
-    static LPCTSTR week_fa = TEXT("ج  پ  چ  س  د  ی  ش\n");
-    static size_t week_len_fa = 20;
-
-    static LPCTSTR numbers_en[] = {TEXT(" 0"), TEXT(" 1"), TEXT(" 2"), TEXT(" 3"), TEXT(" 4"), TEXT(" 5"), TEXT(" 6"), TEXT(" 7"), TEXT(" 8"), TEXT(" 9"), TEXT("10"), TEXT("11"), TEXT("12"), TEXT("13"), TEXT("14"), TEXT("15"), TEXT("16"), TEXT("17"), TEXT("18"), TEXT("19"), TEXT("20"), TEXT("21"), TEXT("22"), TEXT("23"), TEXT("24"), TEXT("25"), TEXT("26"), TEXT("27"), TEXT("28"), TEXT("29"), TEXT("30"), TEXT("31"), TEXT("32")};
-    static LPCTSTR numbers_fa[] = {TEXT(" ۰"), TEXT(" ۱"), TEXT(" ۲"), TEXT(" ۳"), TEXT(" ۴"), TEXT(" ۵"), TEXT(" ۶"), TEXT(" ۷"), TEXT(" ۸"), TEXT(" ۹"), TEXT("۱۰"), TEXT("۱۱"), TEXT("۱۲"), TEXT("۱۳"), TEXT("۱۴"), TEXT("۱۵"), TEXT("۱۶"), TEXT("۱۷"), TEXT("۱۸"), TEXT("۱۹"), TEXT("۲۰"), TEXT("۲۱"), TEXT("۲۲"), TEXT("۲۳"), TEXT("۲۴"), TEXT("۲۵"), TEXT("۲۶"), TEXT("۲۷"), TEXT("۲۸"), TEXT("۲۹"), TEXT("۳۰"), TEXT("۳۱"), TEXT("۳۲")};
-//
-    LPCTSTR *jalali_months = PERSIAN ? jalali_months_fa : jalali_months_en;
-    LPCTSTR week = PERSIAN ? week_fa : week_en;
-    size_t week_len = PERSIAN ? week_len_fa : week_len_en;
-    LPCTSTR *numbers = PERSIAN ? numbers_fa : numbers_en;
-    
-    // For finding which day of the week 1st of the month is.
-    struct jtm temp_jtm = {.tm_mday=1, .tm_mon=month, .tm_year=year,};
-    int tm_wday_1st_of_month;
-    int days_in_month;
-
-    jalali_update(&temp_jtm);
-    tm_wday_1st_of_month = temp_jtm.tm_wday;
-    days_in_month = jalali_year_month_days(year, month);
-
-    // Zero everything
-    for (int i = 0; i < month_buf_length; i++) {
-        month_buf[i] = L'\0';
-    }
-
-    size_t index = 0;
-    // Print name of the month
-    StringCchPrintf(&month_buf[index], month_buf_length - index, TEXT("%s\n"), jalali_months[month]);
-    while(month_buf[index] != L'\0') { index++; }
-    // Print days of week name
-    StringCchCopy(&month_buf[index], month_buf_length - index, week);
-    index += week_len;
-
-    // Print days of the month
-    // Print spaces before first day of the month to reach the correct weekday
-    for (int i = 0; i < tm_wday_1st_of_month; i++) {
-        month_buf[index] = L' '; index++;
-        month_buf[index] = L' '; index++;
-        month_buf[index] = L' '; index++;
-    }
-    int month_column = tm_wday_1st_of_month;
-    for (int day = 1; day <= days_in_month; day++) {
-        
-        StringCchCopy(&month_buf[index], month_buf_length - index, numbers[day]);
-        index += 2; // is it still 2 for persian chars?
-        month_column++;
-        if (month_column >= 7) {
-            month_column = 0;
-            month_buf[index] = L'\n'; index++;
-        } else {
-            month_buf[index] = L' '; index++;
-        }
-    }
-    // fill out the last line
-    for (int i = (7 - month_column) * 3 - 1; (month_column > 0) && (i > 0); i-- ) {
-        month_buf[index] = L' '; index++;
-    }
-
-    month_buf[index] = L'\0';
-    month_buf[month_buf_length - 1] = L'\0';
-    if (DEBUG) {
-        fprintf(stderr, "update_month_buf(year=%d, month=%d) returned:\n%ls\n", year, month, month_buf);
-    }
-}
-*/
 
 void update_notification_and_window_content()
 {
@@ -249,11 +126,6 @@ void update_notification_and_window_content()
     }
     Shell_NotifyIcon(NIM_MODIFY, &nid);
 
-    for (int i = 0; i < 12; i++) {
-        InvalidateRect(irancalmonth_hwnd_months[i], NULL, FALSE);
-        UpdateWindow(irancalmonth_hwnd_months[i]);
-    }
-
     static LPCTSTR number_en_to_fa = TEXT("۰۱۲۳۴۵۶۷۸۹");
     TCHAR year_string[6] = {0};
     StringCchPrintf(&year_string[0], 6, TEXT("%d"), jtm.tm_year);
@@ -263,6 +135,20 @@ void update_notification_and_window_content()
         }
     }
     SendMessage(static_hwnd_yeartitle, WM_SETTEXT, (WPARAM) 0, (LPARAM)year_string);
+
+    struct jtm temp_jtm = {.tm_mday=1, .tm_mon=0, .tm_year=jtm.tm_year,};
+    for (int month = 0; month < 12; month++) {
+        temp_jtm.tm_mon = month;
+        jalali_update(&temp_jtm);
+        int wday_1st_of_month = temp_jtm.tm_wday;
+        int days_in_month = jalali_year_month_days(jtm.tm_year, month);
+        SendMessage(irancalmonth_hwnd_months[month], WM_USER_SETMONTHLEN, (WPARAM)days_in_month, 0);
+        SendMessage(irancalmonth_hwnd_months[month], WM_USER_SETSTARTWEEKDAY, (WPARAM)wday_1st_of_month, 0);
+        SendMessage(irancalmonth_hwnd_months[month], WM_USER_SETCURRENTDAY, (WPARAM)((month==jtm.tm_mon) ? jtm.tm_mday : 0), 0);
+
+        InvalidateRect(irancalmonth_hwnd_months[month], NULL, FALSE);
+        UpdateWindow(irancalmonth_hwnd_months[month]);
+    }
 }
 
 void init_notification(HWND hwnd)
@@ -321,17 +207,32 @@ void set_font(int size)
     if (hFont) {
         DeleteObject(hFont);
     }
+    if (hFont_title) {
+        DeleteObject(hFont_title);
+    }
     hFont = CreateFont(size, 0, 0, 0, 0, FALSE, FALSE, FALSE, ARABIC_CHARSET,
                     OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
-                    /* DEFAULT_PITCH */ FIXED_PITCH|FF_DONTCARE,
+                     DEFAULT_PITCH  /*FIXED_PITCH*/|FF_DONTCARE,
                     TEXT("Vazir Code Extra Height"));
+//                    TEXT("Noto Sans"));
+//                    TEXT("Segoe UI"));
+//                    TEXT("Calibri"));
+//                    TEXT("cascadia code"));
+    hFont_title = CreateFont(size * 2, 0, 0, 0, 0, FALSE, FALSE, FALSE, ARABIC_CHARSET,
+                    OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                     DEFAULT_PITCH  /*FIXED_PITCH*/|FF_DONTCARE,
+                    TEXT("Vazir Code Extra Height"));
+//                    TEXT("Noto Sans"));
+//                    TEXT("Segoe UI"));
+//                    TEXT("Calibri"));
+//                    TEXT("cascadia code"));
 
+    SendMessage(static_hwnd_yeartitle, WM_SETFONT, (WPARAM)hFont_title, FALSE);
     for (int i = 0; i < 12; i++) {
         HWND tmp = irancalmonth_hwnd_months[i];
-        SendMessage(tmp, WM_SETFONT, (WPARAM)hFont, FALSE);
         SendMessage(tmp, WM_USER_SETFONTSIZE, (WPARAM)size, FALSE);
+        SendMessage(tmp, WM_SETFONT, (WPARAM)hFont, FALSE);
     }
-    SendMessage(static_hwnd_yeartitle, WM_SETFONT, (WPARAM)hFont, FALSE);
     SendMessage(static_hwnd_credits, WM_SETFONT, (WPARAM)hFont, FALSE);
     font_size = size;
 }
@@ -432,21 +333,21 @@ void flow_layout(long width, long height)
             0,
             10,
             width,
-            30,
+            (size * 2) + 10,
             should_redraw);
     for (int i = 0; i < 12; i++) {
         MoveWindow(irancalmonth_hwnd_months[i],
                 20 + (i % 3) * ((width - 40)/3),
-                50 + (i / 3) * ((height - 200)/4),
+                (size * 2 + 10) + (i / 3) * ((height - 200)/4),
                 (width - 40)/3,
                 (height - 200)/4,
                 should_redraw);
     }
     MoveWindow(static_hwnd_credits,
             20,
-            height - 150,
+            height - (5 * size),
             width - 40,
-            font_size * 5,
+            size * 5,
             should_redraw);
 }
 
@@ -642,6 +543,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 
     DeleteObject(hFont);
+    DeleteObject(hFont_title);
     RemoveFontResourceEx(font_name, FR_PRIVATE, 0);
 
     return 0;
