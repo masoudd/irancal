@@ -106,7 +106,7 @@ LRESULT CALLBACK MonthCalendarProc(
             cell.right = cell.left + cell_width;
             for (int i = 0; i < 7; i++) {
                 //DrawEdge(hdc, &cell, BDR_SUNKENINNER|BDR_RAISEDOUTER, BF_RECT);
-                DrawText(hdc, weeks[PERSIAN][i], -1, &cell, DT_RIGHT);
+                DrawText(hdc, weeks[PERSIAN][i], -1, &cell, DT_RIGHT|DT_NOCLIP|DT_RTLREADING);
                 cell.left += cell_width;
                 cell.right += cell_width;
             }
@@ -119,7 +119,7 @@ LRESULT CALLBACK MonthCalendarProc(
                     cell.left = left + (day_of_week * cell_width);
                     cell.right = cell.left + cell_width;
                     //DrawEdge(hdc, &cell, BDR_SUNKENINNER|BDR_RAISEDOUTER, BF_RECT);
-                    DrawText(hdc, days[PERSIAN][day], -1, &cell, DT_RIGHT);
+                    DrawText(hdc, days[PERSIAN][day], -1, &cell, DT_RIGHT|DT_NOCLIP|DT_RTLREADING);
                     if (data->current_day == day) {
                         DrawEdge(hdc, &cell, BDR_SUNKENINNER|BDR_RAISEDOUTER, BF_RECT);
                     }

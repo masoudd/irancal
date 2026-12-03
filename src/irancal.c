@@ -57,7 +57,7 @@ int PERSIAN = 1; //1 or 0. Change to 0 if you want English as default
 #define PERSIAN_FORMAT "%W %G" // refer to jtime.c or jdate format docs
 #define ENGLISH_FORMAT "%F %q"
 #define CHECK_INTERVAL 3600000 // 1 hour
-#define WIDTH 600
+#define WIDTH 700
 #define HEIGHT 900
 /* ------------------------ */
 
@@ -210,17 +210,17 @@ void set_font(int size)
     if (hFont_title) {
         DeleteObject(hFont_title);
     }
-    hFont = CreateFont(size, 0, 0, 0, 0, FALSE, FALSE, FALSE, ARABIC_CHARSET,
-                    OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
-                     DEFAULT_PITCH  /*FIXED_PITCH*/|FF_DONTCARE,
+    hFont = CreateFont(size, 0, 0, 0, FW_MEDIUM, FALSE, FALSE, FALSE, ARABIC_CHARSET,
+                    OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                     /*DEFAULT_PITCH*/  FIXED_PITCH|FF_DONTCARE,
                     TEXT("Vazir Code Extra Height"));
 //                    TEXT("Noto Sans"));
 //                    TEXT("Segoe UI"));
 //                    TEXT("Calibri"));
 //                    TEXT("cascadia code"));
-    hFont_title = CreateFont(size * 2, 0, 0, 0, 0, FALSE, FALSE, FALSE, ARABIC_CHARSET,
-                    OUT_DEFAULT_PRECIS, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
-                     DEFAULT_PITCH  /*FIXED_PITCH*/|FF_DONTCARE,
+    hFont_title = CreateFont(size * 2, 0, 0, 0, FW_MEDIUM, FALSE, FALSE, FALSE, ARABIC_CHARSET,
+                    OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                    /* DEFAULT_PITCH */ FIXED_PITCH|FF_DONTCARE,
                     TEXT("Vazir Code Extra Height"));
 //                    TEXT("Noto Sans"));
 //                    TEXT("Segoe UI"));
