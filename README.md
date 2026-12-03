@@ -10,7 +10,7 @@
 
 برای خروج یا روی آیکن راست کلیک کنید یا پنجره سال را × کنید.
 
-![window_screenshot.png](window_screenshot.png)
+![window_screenshot.png](window_screenshot.webp)
 
 Shows the current [solar hijri date](https://en.wikipedia.org/wiki/Solar_Hijri_calendar)
 in windows taskbar notification area.
