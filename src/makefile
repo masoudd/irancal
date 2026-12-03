@@ -19,6 +19,12 @@ debug: irancal.c resource.h irancal.res debug_month.o ${LIBJALALI.a}
 release: irancal.exe
 	strip irancal.exe
 clean:
-	rm -f irancal.exe debug_irancal.exe irancal.res month.o debug_month.o
+	rm -f irancal.exe debug_irancal.exe irancal.res month.o debug_month.o irancal.zip
+
+irancal.zip: release
+	mkdir -p irancal
+	cp irancal.exe Vazir-Code-Extra-Height.ttf Vazir-Code-License.txt irancal/
+	7z a irancal.zip irancal/
+	rm -rf irancal/
 
 .PHONY: release debug clean
